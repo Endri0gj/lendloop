@@ -1,0 +1,20 @@
+# Local automation stack: n8n + Mailpit (a fake SMTP inbox for notification emails).
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest # pin a version in production
+    ports: ["5678:5678"]
+    env_file: .env.n8n # secrets live here (git-ignored), never in the workflow JSON
+    environment:
+      GENERIC_TIMEZONE: UTC
+      # The HMAC check needs `crypto` and the shared secret from the environment.
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+    depends_on: [mailpit]
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025", "1025:1025"] # web inbox : SMTP
+volumes:
+  n8n_data:

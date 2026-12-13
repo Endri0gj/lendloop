@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+    // pages are client-rendered, so skip the instant-navigation checks
+    instantInsights: { validationLevel: "manual-warning" },
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
